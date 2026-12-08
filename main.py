@@ -1,21 +1,31 @@
-"""Entry for make.fun bounty: The GPS Has No Idea Where You Are.
-
-Writes a single joke line, spoken by a GPS unit to a driver who is
-completely lost, to /output/entry.txt.
-"""
+#!/usr/bin/env python3
+"""The GPS Has No Idea Where You Are - entry generator (stdlib only)."""
 
 import os
 
-LINE = "You have arrived at your destination. Please ignore the lake."
-OUTPUT_PATH = "/output/entry.txt"
+ENTRY = "Your GPS has filed for divorce. It cites irreconcilable directions and a restraining order against U-turns."
 
 
-def main() -> None:
-    # One line, one file: the gate reads /output/entry.txt as UTF-8 text
-    # of 1-200 characters, so the line goes out exactly as written.
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+def validate(text):
+    if not isinstance(text, str):
+        raise ValueError("entry must be a string")
+    if text != text.strip():
+        raise ValueError("entry has surrounding whitespace")
+    if not 1 <= len(text) <= 200:
+        raise ValueError("entry must be 1-200 characters")
+    return text
+
+
+def main():
+    entry = validate(ENTRY)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_path = os.path.join(out_dir, "entry.txt")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(entry + "\n")
+    with open(out_path, "r", encoding="utf-8") as f:
+        assert f.read() == entry + "\n", "output mismatch"
+    print(entry)
 
 
 if __name__ == "__main__":
